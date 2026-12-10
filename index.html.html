@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0f172a">
+<title>MagicPress ERP v6.0 Final | شركة الماجيك رايس باك</title>
+<style>
+  :root {
+    --primary: #0f172a;
+    --primary-light: #1e293b;
+    --accent: #d97706;
+    --accent-hover: #b45309;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #cbd5e1;
+    --success: #16a34a;
+    --danger: #dc2626;
+    --info: #0284c7;
+  }
+  * { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; }
+  body { margin: 0; padding: 0; background: var(--bg); color: var(--text); direction: rtl; }
+  
+  /* Login Screen */
+  #loginScreen {
+    position: fixed; inset: 0; background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 16px;
+  }
+  .login-box {
+    background: #fff; width: 100%; max-width: 400px; border-radius: 14px; padding: 28px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.4); text-align: center;
+  }
+  .model-badge {
+    display: inline-block; background: var(--accent); color: #fff; font-weight: bold;
+    padding: 3px 14px; border-radius: 20px; font-size: 12px; letter-spacing: 2px; margin-bottom: 8px;
+  }
+  .login-box h1 { margin: 4px 0 6px; font-size: 19px; color: var(--primary); }
+  .login-box p { margin: 0 0 20px; font-size: 12px; color: var(--muted); }
+  .form-group { text-align: right; margin-bottom: 14px; }
+  .form-group label { display: block; font-size: 13px; font-weight: bold; margin-bottom: 5px; color: var(--primary-light); }
+  .form-control {
+    width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px;
+    font-size: 14px; background: #f8fafc; color: var(--text);
+  }
+  .form-control:focus { outline: none; border-color: var(--accent); background: #fff; }
+  .btn {
+    display: inline-block; padding: 10px 18px; border: none; border-radius: 8px; font-size: 14px;
+    font-weight: bold; cursor: pointer; transition: 0.2s; text-align: center;
+  }
+  .btn-primary { background: var(--primary); color: #fff; width: 100%; }
+  .btn-primary:hover { background: var(--primary-light); }
+  .btn-accent { background: var(--accent); color: #fff; }
+  .btn-accent:hover { background: var(--accent-hover); }
+  .btn-success { background: var(--success); color: #fff; }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-info { background: var(--info); color: #fff; }
+  .btn-sm { padding: 6px 12px; font-size: 12px; }
+  .error-msg { color: var(--danger); font-size: 13px; margin-top: 10px; font-weight: bold; display: none; }
+
+  /* App Header */
+  #appContainer { display: none; }
+  header {
+    background: var(--primary); color: #fff; padding: 12px 20px;
+    border-bottom: 4px solid var(--accent);
+  }
+  .header-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+  .brand-area { text-align: right; }
+  .brand-area .model-tag {
+    background: var(--accent); color: #fff; font-size: 11px; font-weight: bold;
+    padding: 2px 10px; border-radius: 4px; letter-spacing: 1.5px; display: inline-block; margin-bottom: 4px;
+  }
+  .brand-area h2 { margin: 0; font-size: 18px; }
+  .brand-area small { color: #cbd5e1; font-size: 12px; }
+  .user-info { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+  .user-badge { background: rgba(255,255,255,0.12); padding: 6px 12px; border-radius: 6px; }
+
+  /* Navigation Tabs */
+  nav.tabs {
+    display: flex; background: var(--primary-light); overflow-x: auto; padding: 0 12px;
+    border-bottom: 1px solid #334155;
+  }
+  .tab-btn {
+    background: none; border: none; color: #cbd5e1; padding: 12px 16px; font-size: 13px;
+    font-weight: bold; cursor: pointer; white-space: nowrap; border-bottom: 3px solid transparent;
+  }
+  .tab-btn.active { color: #fff; border-bottom-color: var(--accent); background: rgba(255,255,255,0.06); }
+
+  /* Main Layout */
+  .container { max-width: 1280px; margin: 18px auto; padding: 0 14px; }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+  .card {
+    background: var(--card); border-radius: 10px; padding: 18px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06); border: 1px solid #e2e8f0; margin-bottom: 16px;
+  }
+  .card-title {
+    font-size: 15px; font-weight: bold; color: var(--primary); margin: 0 0 14px;
+    padding-bottom: 8px; border-bottom: 2px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center;
+  }
+
+  /* Summary Boxes */
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .kpi {
+    background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; text-align: center;
+  }
+  .kpi .lbl { font-size: 12px; color: var(--muted); display: block; margin-bottom: 4px; }
+  .kpi .val { font-size: 18px; font-weight: bold; color: var(--primary); }
+  .kpi.highlight { background: #fffbeb; border-color: #fcd34d; }
+  .kpi.highlight .val { color: var(--accent-hover); }
+  .kpi.total { background: #0f172a; color: #fff; }
+  .kpi.total .lbl { color: #cbd5e1; }
+  .kpi.total .val { color: #38bdf8; font-size: 20px; }
+
+  /* Machine Lock Cards */
+  .machine-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+  .machine-card {
+    border: 2px solid var(--border); border-radius: 8px; padding: 10px; cursor: pointer;
+    transition: 0.2s; background: #fff; position: relative;
+  }
+  .machine-card.selected { border-color: var(--success); background: #f0fdf4; }
+  .machine-card.locked { opacity: 0.45; background: #f1f5f9; cursor: not-allowed; }
+  .machine-card h4 { margin: 0 0 4px; font-size: 13px; color: var(--primary); }
+  .machine-card p { margin: 0; font-size: 11px; color: var(--muted); }
+  .lock-status {
+    position: absolute; top: 8px; left: 8px; font-size: 10px; font-weight: bold;
+    padding: 2px 6px; border-radius: 4px;
+  }
+  .selected .lock-status { background: var(--success); color: #fff; }
+  .locked .lock-status { background: #64748b; color: #fff; }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 10px; border: 1px solid #e2e8f0; text-align: right; }
+  th { background: #f8fafc; color: var(--primary); font-weight: bold; }
+  tr:nth-child(even) { background: #fcfcfd; }
+
+  /* Print Styles */
+  @media print {
+    header, nav.tabs, .no-print { display: none !important; }
+    #appContainer { display: block !important; }
+    .tab-content { display: none !important; }
+    #printArea { display: block !important; }
+    body { background: #fff; }
+  }
+  #printArea { display: none; padding: 20px; background: #fff; }
+</style>
+</head>
+<body>
+
+<!-- Login Screen -->
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="model-badge">MODEL</div>
+    <h1>شركة الماجيك رايس باك</h1>
+    <p>للطباعة والدعاية والإعلان والتوريدات | MagicPress ERP v6.0</p>
+    <div class="form-group">
+      <label for="loginUser">اسم المستخدم</label>
+      <input type="text" id="loginUser" class="form-control" placeholder="أدخل اسم المستخدم" autocomplete="off">
+    </div>
+    <div class="form-group">
+      <label for="loginPass">كلمة المرور</label>
+      <input type="password" id="loginPass" class="form-control" placeholder="••••">
+    </div>
+    <button type="button" id="btnLogin" class="btn btn-primary">تسجيل الدخول</button>
+    <div id="loginError" class="error-msg">بيانات الدخول غير صحيحة! مسموح فقط للحسابات المعتمدة.</div>
+  </div>
+</div>
+
+<!-- Main Application -->
+<div id="appContainer">
+  <header class="no-print">
+    <div class="header-top">
+      <div class="brand-area">
+        <span class="model-tag">MODEL</span>
+        <h2>شركة الماجيك رايس باك للطباعة والدعاية والإعلان والتوريدات</h2>
+        <small>نظام التشغيل والتسعير والمحاسبة الموحد — MagicPress ERP v6.0 Final</small>
+      </div>
+      <div class="user-info">
+        <div class="user-badge">المستخدم: <strong id="currentUserDisplay">-</strong> (<span id="currentRoleDisplay">-</span>)</div>
+        <button type="button" id="btnLogout" class="btn btn-danger btn-sm">خروج</button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs no-print">
+    <button type="button" class="tab-btn active" data-tab="tabEstimator">1. حاسبة المقايسات والأوفست</button>
+    <button type="button" class="tab-btn" data-tab="tabPos">2. نقطة البيع الذكية (POS)</button>
+    <button type="button" class="tab-btn" data-tab="tabInventory">3. المخزن والأرصدة</button>
+    <button type="button" class="tab-btn" data-tab="tabQuotes">4. سجل المقايسات وأوامر التشغيل</button>
+    <button type="button" class="tab-btn" data-tab="tabTrial">5. ميزان المراجعة</button>
+  </nav>
+
+  <div class="container no-print">
+    <!-- TAB 1: OFFSET ESTIMATOR -->
+    <div id="tabEstimator" class="tab-content active">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">بيانات العملية والمقاسات والتعشيق</div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label>اسم العميل</label>
+              <input type="text" id="estClient" class="form-control" value="عميل نقدي / شركة">
+            </div>
+            <div class="form-group">
+              <label>اسم الصنف / العملية</label>
+              <input type="text" id="estJobName" class="form-control" value="علبة كرتون / مطبوعات تجارية">
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="form-group">
+              <label>نوع المنتج</label>
+              <select id="estProductType" class="form-control">
+                <option value="flat">مطبوع مسطح (فلاير / بروشور / كتاب)</option>
+                <option value="box">علبة كرتون (معامل تعشيق 0.88)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>الكمية المطلوبة</label>
+              <input type="number" id="estQty" class="form-control" value="5000" min="1">
+            </div>
+            <div class="form-group">
+              <label>نسبة الهالك (%)</label>
+              <input type="number" id="estWaste" class="form-control" value="4" min="0" step="0.5">
+            </div>
+          </div>
+
+          <div id="flatDims" class="grid-2">
+            <div class="form-group">
+              <label>عرض القطعة (سم)</label>
+              <input type="number" id="estW" class="form-control" value="21" step="0.1">
+            </div>
+            <div class="form-group">
+              <label>طول القطعة (سم)</label>
+              <input type="number" id="estH" class="form-control" value="29.7" step="0.1">
+            </div>
+          </div>
+
+          <div id="boxDims" class="grid-3" style="display:none;">
+            <div class="form-group">
+              <label>طول العلبة L (سم)</label>
+              <input type="number" id="boxL" class="form-control" value="15" step="0.1">
+            </div>
+            <div class="form-group">
+              <label>عرض العلبة W (سم)</label>
+              <input type="number" id="boxW" class="form-control" value="10" step="0.1">
+            </div>
+            <div class="form-group">
+              <label>ارتفاع العلبة H (سم)</label>
+              <input type="number" id="boxH" class="form-control" value="20" step="0.1">
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="form-group">
+              <label>مقاس فرخ الورق الأساسي</label>
+              <select id="estSheetSize" class="form-control">
+                <option value="70x100">فرخ جاير (70 × 100 سم)</option>
+                <option value="66x88">فرخ وسط (66 × 88 سم)</option>
+                <option value="50x70">نصف فرخ (50 × 70 سم)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>نوع الخامة من المخزن</label>
+              <select id="estPaperItem" class="form-control"></select>
+            </div>
+            <div class="form-group">
+              <label>عدد الألوان</label>
+              <select id="estColors" class="form-control">
+                <option value="1">1 لون</option>
+                <option value="2">2 لون</option>
+                <option value="4" selected>4 لون (CMYK)</option>
+                <option value="5">5 لون (CMYK + بانتون/سبوت +35%)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label>وجه / وجهين (الأوفست)</label>
+              <select id="estSides" class="form-control">
+                <option value="1">وجه واحد (1 طقم زنكات)</option>
+                <option value="2">وجهين قلاب (2 طقم زنكات)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>سعر الزنك الواحد (ج.م)</label>
+              <input type="number" id="estPlatePrice" class="form-control" value="85">
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>اختيار الماكينة (نظام القفل الحصري لمنع التداخل)</span>
+            <button type="button" id="btnUnlockAll" class="btn btn-sm btn-info">إلغاء القفل / تغيير الماكينة</button>
+          </div>
+          <div class="machine-grid" id="machineContainer"></div>
+
+          <div class="card-title" style="margin-top:16px;">خدمات ما بعد الطباعة والضرائب والربحية</div>
+          <div class="grid-3">
+            <div class="form-group">
+              <label>السلوفان (للـ 1000 فرخ)</label>
+              <select id="estLamination" class="form-control">
+                <option value="0">بدون سلوفان</option>
+                <option value="350">سلوفان لامع وجه (350 ج)</option>
+                <option value="400">سلوفان مط وجه (400 ج)</option>
+                <option value="750">سلوفان وجهين (750 ج)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>التكسير / الفورمة (إجمالي)</label>
+              <input type="number" id="estDieCut" class="form-control" value="0">
+            </div>
+            <div class="form-group">
+              <label>القص والتجليد / اللصق</label>
+              <input type="number" id="estBinding" class="form-control" value="150">
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="form-group">
+              <label>هامش الربح (%)</label>
+              <input type="number" id="estMargin" class="form-control" value="25" min="15">
+            </div>
+            <div class="form-group">
+              <label>ضريبة القيمة المضافة</label>
+              <select id="estVat" class="form-control">
+                <option value="0">بدون ضريبة (0%)</option>
+                <option value="14" selected>14% قيمة مضافة</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>ضريبة الخصم والتحصيل</label>
+              <select id="estWht" class="form-control">
+                <option value="0">بدون (0%)</option>
+                <option value="1" selected>1% توريدات</option>
+                <option value="3">3% خدمات</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI Results -->
+      <div class="card">
+        <div class="card-title">ملخص الحسابات الهندسية والمالية الفورية</div>
+        <div class="kpi-grid">
+          <div class="kpi"><span class="lbl">عدد القطع في الفرخ</span><span class="val" id="resPerSheet">0</span></div>
+          <div class="kpi"><span class="lbl">الأفرخ الصافية + الهالك</span><span class="val" id="resTotalSheets">0</span></div>
+          <div class="kpi"><span class="lbl">عدد الزنكات المطلوبة</span><span class="val" id="resPlatesCount">0</span></div>
+          <div class="kpi"><span class="lbl">تكلفة الورق والزنكات</span><span class="val" id="resMatCost">0 ج.م</span></div>
+          <div class="kpi"><span class="lbl">تكلفة الطباعة والتشطيب</span><span class="val" id="resPrintCost">0 ج.م</span></div>
+          <div class="kpi highlight"><span class="lbl">الإجمالي قبل الضريبة</span><span class="val" id="resSubTotal">0 ج.م</span></div>
+          <div class="kpi"><span class="lbl">صافي الضرائب (+14% / -خصم)</span><span class="val" id="resTaxNet">0 ج.م</span></div>
+          <div class="kpi total"><span class="lbl">الإجمالي النهائي للعميل</span><span class="val" id="resGrandTotal">0 ج.م</span></div>
+        </div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;">
+          <button type="button" id="btnSaveQuote" class="btn btn-success">حفظ المقايسة وخصم المخزن وترحيل القيد</button>
+          <button type="button" id="btnPrintJob" class="btn btn-primary" style="width:auto;">طباعة عرض سعر / أمر تشغيل</button>
+          <button type="button" id="btnExportCsv" class="btn btn-accent">تصدير المقايسة (CSV إكسل)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: SMART POS -->
+    <div id="tabPos" class="tab-content">
+      <div class="card">
+        <div class="card-title">نقطة البيع الذكية (POS) — الطباعة الفورية والديجيتال</div>
+        <div class="grid-3">
+          <div class="form-group">
+            <label>اسم العميل</label>
+            <input type="text" id="posClient" class="form-control" value="عميل كاشير">
+          </div>
+          <div class="form-group">
+            <label>الكمية / العدد</label>
+            <input type="number" id="posQty" class="form-control" value="10" min="1">
+          </div>
+          <div class="form-group">
+            <label>نظام الطباعة (الوجهين = 1.5×)</label>
+            <select id="posSides" class="form-control">
+              <option value="1">وجه واحد (1.0×)</option>
+              <option value="1.5">وجهين (1.5×)</option>
+            </select>
+          </div>
+        </div>
+
+        <label style="font-weight:bold; font-size:13px; display:block; margin-bottom:8px;">اختر نوع الطباعة (الأنواع الأربعة المعتمدة):</label>
+        <div class="grid-2" style="margin-bottom:14px;">
+          <div class="machine-card selected" data-pos-type="laser_color" data-price="6">
+            <h4>1. ديجيتال ليزر ألوان (A3/SRA3)</h4>
+            <p>سعر الوجه الأساسي: 6.00 ج.م</p>
+          </div>
+          <div class="machine-card" data-pos-type="laser_bw" data-price="1.5">
+            <h4>2. ديجيتال ليزر أسود</h4>
+            <p>سعر الوجه الأساسي: 1.50 ج.م</p>
+          </div>
+          <div class="machine-card" data-pos-type="inkjet" data-price="45">
+            <h4>3. طباعة النفس (إنك جيت مائي / متر)</h4>
+            <p>سعر الوحدة الأساسي: 45.00 ج.م</p>
+          </div>
+          <div class="machine-card" data-pos-type="photo" data-price="25">
+            <h4>4. طباعة فوتوغرافية عالية الجودة</h4>
+            <p>سعر الوحدة الأساسي: 25.00 ج.م</p>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="form-group">
+            <label>سعر الوحدة الأساسي (ج.م)</label>
+            <input type="number" id="posUnitPrice" class="form-control" value="6" step="0.5">
+          </div>
+          <div class="form-group">
+            <label>إضافات (تغليف / تكعيب / قص)</label>
+            <input type="number" id="posExtra" class="form-control" value="0" step="1">
+          </div>
+          <div class="form-group">
+            <label>إجمالي فاتورة الكاشير</label>
+            <input type="text" id="posTotalDisplay" class="form-control" readonly style="font-weight:bold; background:#fffbeb; color:#b45309;">
+          </div>
+        </div>
+
+        <button type="button" id="btnAddPosSale" class="btn btn-success">تسجيل عملية البيع وترحيلها للخزينة</button>
+      </div>
+    </div>
+
+    <!-- TAB 3: INVENTORY -->
+    <div id="tabInventory" class="tab-content">
+      <div class="card">
+        <div class="card-title">
+          <span>أرصدة المخزن (الأفرخ والزنكات)</span>
+          <button type="button" id="btnResetInv" class="btn btn-sm btn-danger">إعادة ضبط الأرصدة الافتراضية</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>كود الصنف</th>
+                <th>اسم الخامة</th>
+                <th>الوحدة</th>
+                <th>الرصيد الحالي</th>
+                <th>سعر الوحدة (ج.م)</th>
+                <th>إجمالي القيمة</th>
+                <th>إضافة رصيد</th>
+              </tr>
+            </thead>
+            <tbody id="invTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: QUOTES & JOB ORDERS -->
+    <div id="tabQuotes" class="tab-content">
+      <div class="card">
+        <div class="card-title">سجل المقايسات وأوامر التشغيل المحفوظة</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>رقم العملية</th>
+                <th>التاريخ</th>
+                <th>العميل</th>
+                <th>العملية</th>
+                <th>الماكينة</th>
+                <th>الكمية</th>
+                <th>الإجمالي</th>
+                <th>إجراء</th>
+              </tr>
+            </thead>
+            <tbody id="quotesTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 5: TRIAL BALANCE -->
+    <div id="tabTrial" class="tab-content">
+      <div class="card">
+        <div class="card-title">ميزان المراجعة المحاسبي المتوازن (لحظي)</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>رقم الحساب</th>
+                <th>اسم الحساب</th>
+                <th>مدين (ج.م)</th>
+                <th>دائن (ج.م)</th>
+              </tr>
+            </thead>
+            <tbody id="trialTableBody"></tbody>
+            <tfoot>
+              <tr style="background:#0f172a; color:#fff; font-weight:bold;">
+                <td colspan="2">الإجمالي العام لميزان المراجعة</td>
+                <td id="trialTotalDebit">0.00</td>
+                <td id="trialTotalCredit">0.00</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Print Area -->
+<div id="printArea"></div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  // 1. Authorized Users Only
+  const AUTHORIZED_USERS = {
+    "hima": { pass: "1977", role: "المدير العام" },
+    "mimy": { pass: "1998", role: "حسابات ومبيعات" },
+    "ali":  { pass: "1971", role: "أمين المخزن" },
+    "body": { pass: "2009", role: "تشغيل وإنتاج" },
+    "noby": { pass: "1998", role: "مشرف تشغيل" }
+  };
+
+  // 2. Machines Matrix
+  const MACHINES = [
+    { id: "m1_q", name: "ربع فرخ 1 لون", size: "quarter", heads: 1, ratePer1000: 120, setup: 150 },
+    { id: "m1_h", name: "نصف فرخ 1 لون", size: "half", heads: 1, ratePer1000: 150, setup: 200 },
+    { id: "m1_f", name: "فرخ كامل 1 لون", size: "full", heads: 1, ratePer1000: 190, setup: 250 },
+    { id: "m2_h", name: "نصف فرخ 2 برج (2 لون)", size: "half", heads: 2, ratePer1000: 240, setup: 300 },
+    { id: "m4_q", name: "ربع فرخ 4 أبراج (4 لون)", size: "quarter", heads: 4, ratePer1000: 320, setup: 400 },
+    { id: "m4_h", name: "نصف فرخ 4 أبراج (4 لون)", size: "half", heads: 4, ratePer1000: 420, setup: 550 },
+    { id: "m4_f", name: "فرخ كامل 4 أبراج (4 لون)", size: "full", heads: 4, ratePer1000: 550, setup: 750 }
+  ];
+
+  let selectedMachineId = "m4_f";
+  let isMachineLocked = true;
+  let selectedPosPrice = 6;
+  let selectedPosName = "ديجيتال ليزر ألوان";
+
+  // 3. Default Inventory & Ledger State
+  const DEFAULT_INVENTORY = [
+    { id: "P01", name: "ورق كوشيه 150 جم (70×100)", unit: "فرخ", qty: 10000, price: 4.5 },
+    { id: "P02", name: "ورق كوشيه 300 جم (70×100)", unit: "فرخ", qty: 8000, price: 8.8 },
+    { id: "P03", name: "ورق طبع 80 جم (70×100)", unit: "فرخ", qty: 15000, price: 2.4 },
+    { id: "P04", name: "كرتون دوبلكس 350 جم (70×100)", unit: "فرخ", qty: 6000, price: 9.5 },
+    { id: "Z01", name: "زنكات CTP ألومنيوم", unit: "زنك", qty: 200, price: 85.0 }
+  ];
+
+  let inventory = JSON.parse(localStorage.getItem("mp_v6_inv")) || JSON.parse(JSON.stringify(DEFAULT_INVENTORY));
+  let quotes = JSON.parse(localStorage.getItem("mp_v6_quotes")) || [];
+  let ledger = JSON.parse(localStorage.getItem("mp_v6_ledger")) || {
+    capital: 250000,
+    cash: 120000,
+    sales: 0,
+    cogs: 0,
+    vatPayable: 0,
+    whtReceivable: 0
+  };
+
+  function saveState() {
+    localStorage.setItem("mp_v6_inv", JSON.stringify(inventory));
+    localStorage.setItem("mp_v6_quotes", JSON.stringify(quotes));
+    localStorage.setItem("mp_v6_ledger", JSON.stringify(ledger));
+  }
+
+  // 4. Login / Logout Handlers
+  function handleLogin() {
+    const u = document.getElementById("loginUser").value.trim().toLowerCase();
+    const p = document.getElementById("loginPass").value.trim();
+    const err = document.getElementById("loginError");
+
+    if (AUTHORIZED_USERS[u] && AUTHORIZED_USERS[u].pass === p) {
+      err.style.display = "none";
+      document.getElementById("loginScreen").style.display = "none";
+      document.getElementById("appContainer").style.display = "block";
+      document.getElementById("currentUserDisplay").textContent = u;
+      document.getElementById("currentRoleDisplay").textContent = AUTHORIZED_USERS[u].role;
+      sessionStorage.setItem("mp_v6_user", u);
+      initApp();
+    } else {
+      err.style.display = "block";
+    }
+  }
+
+  document.getElementById("btnLogin").addEventListener("click", handleLogin);
+  document.getElementById("loginPass").addEventListener("keypress", function(e) {
+    if (e.key === "Enter") handleLogin();
+  });
+
+  document.getElementById("btnLogout").addEventListener("click", function() {
+    sessionStorage.removeItem("mp_v6_user");
+    document.getElementById("appContainer").style.display = "none";
+    document.getElementById("loginScreen").style.display = "flex";
+    document.getElementById("loginPass").value = "";
+  });
+
+  // Auto-restore active session if reloaded
+  const savedUser = sessionStorage.getItem("mp_v6_user");
+  if (savedUser && AUTHORIZED_USERS[savedUser]) {
+    document.getElementById("loginScreen").style.display = "none";
+    document.getElementById("appContainer").style.display = "block";
+    document.getElementById("currentUserDisplay").textContent = savedUser;
+    document.getElementById("currentRoleDisplay").textContent = AUTHORIZED_USERS[savedUser].role;
+    initApp();
+  }
+
+  // 5. Tab Switching
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", function() {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".tab-content").forEach(c => c.classList.remove("active"));
+      this.classList.add("active");
+      document.getElementById(this.getAttribute("data-tab")).classList.add("active");
+    });
+  });
+
+  // 6. Render Machines with Exclusive Lock
+  function renderMachines() {
+    const container = document.getElementById("machineContainer");
+    container.innerHTML = "";
+    MACHINES.forEach(m => {
+      const isSelected = m.id === selectedMachineId;
+      const isLocked = isMachineLocked && !isSelected;
+      const div = document.createElement("div");
+      div.className = "machine-card" + (isSelected ? " selected" : "") + (isLocked ? " locked" : "");
+      div.innerHTML = `
+        <span class="lock-status">${isSelected ? "مفعلة ✓" : (isLocked ? "مقفلة 🔒" : "متاحة")}</span>
+        <h4>${m.name}</h4>
+        <p>تجهيز: ${m.setup} ج | الألف: ${m.ratePer1000} ج</p>
+      `;
+      div.addEventListener("click", function() {
+        if (isLocked) return;
+        selectedMachineId = m.id;
+        isMachineLocked = true;
+        renderMachines();
+        calculateEstimate();
+      });
+      container.appendChild(div);
+    });
+  }
+
+  document.getElementById("btnUnlockAll").addEventListener("click", function() {
+    isMachineLocked = false;
+    renderMachines();
+  });
+
+  // 7. Populate Paper Dropdown & Inventory Table
+  function renderInventory() {
+    const select = document.getElementById("estPaperItem");
+    const currentVal = select.value;
+    select.innerHTML = "";
+    inventory.filter(i => i.id.startsWith("P")).forEach(item => {
+      const opt = document.createElement("option");
+      opt.value = item.id;
+      opt.textContent = `${item.name} — (${item.price} ج/فرخ | متاح: ${item.qty})`;
+      select.appendChild(opt);
+    });
+    if (currentVal) select.value = currentVal;
+
+    const tbody = document.getElementById("invTableBody");
+    tbody.innerHTML = "";
+    inventory.forEach((item, idx) => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${item.id}</td>
+        <td><strong>${item.name}</strong></td>
+        <td>${item.unit}</td>
+        <td>${item.qty.toLocaleString()}</td>
+        <td>${item.price.toFixed(2)}</td>
+        <td>${(item.qty * item.price).toLocaleString(undefined, {minimumFractionDigits:2})} ج.م</td>
+        <td><button type="button" class="btn btn-sm btn-success btn-add-stock" data-idx="${idx}">+ 500</button></td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    document.querySelectorAll(".btn-add-stock").forEach(btn => {
+      btn.addEventListener("click", function() {
+        const idx = parseInt(this.getAttribute("data-idx"));
+        const addQty = inventory[idx].id.startsWith("Z") ? 50 : 500;
+        inventory[idx].qty += addQty;
+        saveState();
+        renderInventory();
+        renderTrialBalance();
+      });
+    });
+  }
+
+  document.getElementById("btnResetInv").addEventListener("click", function() {
+    inventory = JSON.parse(JSON.stringify(DEFAULT_INVENTORY));
+    saveState();
+    renderInventory();
+    renderTrialBalance();
+  });
+
+  // 8. Core Engineering & Pricing Calculation
+  let lastCalc = {};
+
+  function calculateEstimate() {
+    const prodType = document.getElementById("estProductType").value;
+    document.getElementById("flatDims").style.display = prodType === "flat" ? "grid" : "none";
+    document.getElementById("boxDims").style.display = prodType === "box" ? "grid" : "none";
+
+    const qty = Math.max(1, parseFloat(document.getElementById("estQty").value) || 1);
+    const wastePct = Math.max(0, parseFloat(document.getElementById("estWaste").value) || 0);
+    const sheetKey = document.getElementById("estSheetSize").value;
+    const sheetDims = { "70x100": [70, 100], "66x88": [66, 88], "50x70": [50, 70] }[sheetKey];
+    const sW = sheetDims[0], sH = sheetDims[1];
+
+    let perSheet = 1;
+    if (prodType === "flat") {
+      const w = Math.max(1, parseFloat(document.getElementById("estW").value) || 10);
+      const h = Math.max(1, parseFloat(document.getElementById("estH").value) || 10);
+      const fit1 = Math.floor(sW / w) * Math.floor(sH / h);
+      const fit2 = Math.floor(sW / h) * Math.floor(sH / w);
+      perSheet = Math.max(1, fit1, fit2);
+    } else {
+      const L = Math.max(1, parseFloat(document.getElementById("boxL").value) || 10);
+      const W = Math.max(1, parseFloat(document.getElementById("boxW").value) || 10);
+      const H = Math.max(1, parseFloat(document.getElementById("boxH").value) || 10);
+      const flatBoxW = 2 * (L + W) + 2;
+      const flatBoxH = H + 2 * (0.75 * W) + 2;
+      const sheetArea = sW * sH;
+      const boxArea = flatBoxW * flatBoxH;
+      perSheet = Math.max(1, Math.floor((sheetArea / boxArea) * 0.88));
+    }
+
+    const netSheets = Math.ceil(qty / perSheet);
+    const wasteSheets = Math.ceil(netSheets * (wastePct / 100));
+    const totalSheets = netSheets + wasteSheets;
+
+    const paperId = document.getElementById("estPaperItem").value;
+    const paperObj = inventory.find(i => i.id === paperId) || inventory[0];
+    const paperCost = totalSheets * paperObj.price;
+
+    const colors = parseInt(document.getElementById("estColors").value) || 4;
+    const sides = parseInt(document.getElementById("estSides").value) || 1;
+    const platePrice = parseFloat(document.getElementById("estPlatePrice").value) || 85;
+    const platesCount = colors * sides;
+    const platesCost = platesCount * platePrice;
+
+    const machine = MACHINES.find(m => m.id === selectedMachineId) || MACHINES[6];
+    const passesPerSide = Math.ceil(colors / machine.heads);
+    const totalPasses = passesPerSide * sides;
+    const impressionsThousands = Math.max(1, totalSheets / 1000);
+    let printCost = (machine.setup * totalPasses) + (impressionsThousands * machine.ratePer1000 * totalPasses);
+    if (colors === 5) {
+      printCost = printCost * 1.35;
+    }
+
+    const lamRate = parseFloat(document.getElementById("estLamination").value) || 0;
+    const lamCost = (totalSheets / 1000) * lamRate;
+    const dieCutCost = parseFloat(document.getElementById("estDieCut").value) || 0;
+    const bindingCost = parseFloat(document.getElementById("estBinding").value) || 0;
+    const finishingCost = lamCost + dieCutCost + bindingCost;
+
+    const totalDirectCost = paperCost + platesCost + printCost + finishingCost;
+    const marginPct = parseFloat(document.getElementById("estMargin").value) || 25;
+    const subTotal = totalDirectCost * (1 + marginPct / 100);
+
+    const vatPct = parseFloat(document.getElementById("estVat").value) || 0;
+    const whtPct = parseFloat(document.getElementById("estWht").value) || 0;
+    const vatAmount = subTotal * (vatPct / 100);
+    const whtAmount = subTotal * (whtPct / 100);
+    const grandTotal = subTotal + vatAmount - whtAmount;
+
+    document.getElementById("resPerSheet").textContent = perSheet + " قطعة";
+    document.getElementById("resTotalSheets").textContent = totalSheets.toLocaleString() + " فرخ";
+    document.getElementById("resPlatesCount").textContent = platesCount + " زنك";
+    document.getElementById("resMatCost").textContent = (paperCost + platesCost).toFixed(2) + " ج.م";
+    document.getElementById("resPrintCost").textContent = (printCost + finishingCost).toFixed(2) + " ج.م";
+    document.getElementById("resSubTotal").textContent = subTotal.toFixed(2) + " ج.م";
+    document.getElementById("resTaxNet").textContent = (vatAmount - whtAmount).toFixed(2) + " ج.م";
+    document.getElementById("resGrandTotal").textContent = grandTotal.toFixed(2) + " ج.م";
+
+    lastCalc = {
+      client: document.getElementById("estClient").value,
+      jobName: document.getElementById("estJobName").value,
+      qty, perSheet, totalSheets, paperId, paperName: paperObj.name,
+      platesCount, machineName: machine.name,
+      directCost: totalDirectCost, subTotal, vatAmount, whtAmount, grandTotal
+    };
+  }
+
+  // Attach live calculation listeners
+  document.querySelectorAll("#tabEstimator input, #tabEstimator select").forEach(el => {
+    el.addEventListener("input", calculateEstimate);
+    el.addEventListener("change", calculateEstimate);
+  });
+
+  // 9. Save Quote, Deduct Stock & Update Trial Balance
+  document.getElementById("btnSaveQuote").addEventListener("click", function() {
+    calculateEstimate();
+    const paperObj = inventory.find(i => i.id === lastCalc.paperId);
+    const zincObj = inventory.find(i => i.id === "Z01");
+
+    if (paperObj) paperObj.qty = Math.max(0, paperObj.qty - lastCalc.totalSheets);
+    if (zincObj) zincObj.qty = Math.max(0, zincObj.qty - lastCalc.platesCount);
+
+    const quoteId = "QT-" + (1001 + quotes.length);
+    const record = {
+      id: quoteId,
+      date: new Date().toLocaleDateString("ar-EG"),
+      ...lastCalc
+    };
+    quotes.unshift(record);
+
+    ledger.cash += lastCalc.grandTotal;
+    ledger.sales += lastCalc.subTotal;
+    ledger.cogs += lastCalc.directCost;
+    ledger.vatPayable += lastCalc.vatAmount;
+    ledger.whtReceivable += lastCalc.whtAmount;
+
+    saveState();
+    renderInventory();
+    renderQuotes();
+    renderTrialBalance();
+    alert("تم حفظ المقايسة رقم " + quoteId + " وخصم الخامات من المخزن وترحيل القيد بنجاح!");
+  });
+
+  // 10. Print Job Order / Quotation
+  document.getElementById("btnPrintJob").addEventListener("click", function() {
+    calculateEstimate();
+    const pa = document.getElementById("printArea");
+    pa.innerHTML = `
+      <div style="border:2px solid #0f172a; padding:20px; border-radius:8px; direction:rtl;">
+        <div style="text-align:center; border-bottom:2px solid #d97706; padding-bottom:10px; margin-bottom:15px;">
+          <span style="background:#d97706; color:#fff; padding:2px 10px; border-radius:4px; font-size:12px;">MODEL</span>
+          <h2 style="margin:5px 0;">شركة الماجيك رايس باك للطباعة والدعاية والإعلان والتوريدات</h2>
+          <p style="margin:0; font-size:13px;">عرض سعر / أمر تشغيل إنتاجي</p>
+        </div>
+        <table style="width:100%; border-collapse:collapse; margin-bottom:15px;">
+          <tr><th>العميل</th><td>${lastCalc.client}</td><th>التاريخ</th><td>${new Date().toLocaleDateString("ar-EG")}</td></tr>
+          <tr><th>العملية</th><td>${lastCalc.jobName}</td><th>الكمية</th><td>${lastCalc.qty.toLocaleString()}</td></tr>
+          <tr><th>الماكينة</th><td>${lastCalc.machineName}</td><th>التعشيق</th><td>${lastCalc.perSheet} قطعة / فرخ</td></tr>
+          <tr><th>الخامة</th><td>${lastCalc.paperName}</td><th>إجمالي الأفرخ</th><td>${lastCalc.totalSheets.toLocaleString()} فرخ</td></tr>
+          <tr><th>الزنكات</th><td>${lastCalc.platesCount} زنك</td><th>الإجمالي قبل الضريبة</th><td>${lastCalc.subTotal.toFixed(2)} ج.م</td></tr>
+          <tr><th>ض.ق.م (+14%)</th><td>${lastCalc.vatAmount.toFixed(2)} ج.م</td><th>خصم وتحصيل (-)</th><td>${lastCalc.whtAmount.toFixed(2)} ج.م</td></tr>
+          <tr style="background:#f1f5f9; font-weight:bold;"><th colspan="2">الإجمالي النهائي المستحق</th><td colspan="2" style="font-size:16px;">${lastCalc.grandTotal.toFixed(2)} ج.م</td></tr>
+        </table>
+      </div>
+    `;
+    window.print();
+  });
+
+  // 11. Export CSV
+  document.getElementById("btnExportCsv").addEventListener("click", function() {
+    calculateEstimate();
+    const rows = [
+      ["البند", "القيمة"],
+      ["الشركة", "شركة الماجيك رايس باك للطباعة والدعاية والإعلان والتوريدات"],
+      ["العميل", lastCalc.client],
+      ["العملية", lastCalc.jobName],
+      ["الكمية", lastCalc.qty],
+      ["الماكينة", lastCalc.machineName],
+      ["عدد القطع في الفرخ", lastCalc.perSheet],
+      ["إجمالي الأفرخ بالهالك", lastCalc.totalSheets],
+      ["عدد الزنكات", lastCalc.platesCount],
+      ["الإجمالي قبل الضريبة", lastCalc.subTotal.toFixed(2)],
+      ["ضريبة القيمة المضافة", lastCalc.vatAmount.toFixed(2)],
+      ["ضريبة الخصم والتحصيل", lastCalc.whtAmount.toFixed(2)],
+      ["الإجمالي النهائي", lastCalc.grandTotal.toFixed(2)]
+    ];
+    const csvContent = "﻿" + rows.map(e => e.join(",")).join("
+");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "MagicPress_Quote.csv";
+    link.click();
+  });
+
+  // 12. Smart POS Logic
+  function calcPos() {
+    const qty = Math.max(1, parseFloat(document.getElementById("posQty").value) || 1);
+    const sides = parseFloat(document.getElementById("posSides").value) || 1;
+    const unit = parseFloat(document.getElementById("posUnitPrice").value) || 0;
+    const extra = parseFloat(document.getElementById("posExtra").value) || 0;
+    const total = (qty * unit * sides) + extra;
+    document.getElementById("posTotalDisplay").value = total.toFixed(2) + " ج.م";
+    return total;
+  }
+
+  document.querySelectorAll("#tabPos .machine-card").forEach(card => {
+    card.addEventListener("click", function() {
+      document.querySelectorAll("#tabPos .machine-card").forEach(c => c.classList.remove("selected"));
+      this.classList.add("selected");
+      selectedPosPrice = parseFloat(this.getAttribute("data-price"));
+      selectedPosName = this.querySelector("h4").textContent;
+      document.getElementById("posUnitPrice").value = selectedPosPrice;
+      calcPos();
+    });
+  });
+
+  document.querySelectorAll("#tabPos input, #tabPos select").forEach(el => {
+    el.addEventListener("input", calcPos);
+    el.addEventListener("change", calcPos);
+  });
+
+  document.getElementById("btnAddPosSale").addEventListener("click", function() {
+    const total = calcPos();
+    const client = document.getElementById("posClient").value;
+    const qty = document.getElementById("posQty").value;
+    const saleId = "POS-" + (5001 + quotes.length);
+    quotes.unshift({
+      id: saleId,
+      date: new Date().toLocaleDateString("ar-EG"),
+      client: client,
+      jobName: selectedPosName,
+      machineName: "نقطة البيع POS",
+      qty: qty,
+      grandTotal: total
+    });
+    ledger.cash += total;
+    ledger.sales += total;
+    saveState();
+    renderQuotes();
+    renderTrialBalance();
+    alert("تم تسجيل فاتورة الكاشير (" + saleId + ") بقيمة " + total.toFixed(2) + " ج.م");
+  });
+
+  // 13. Render Quotes Table
+  function renderQuotes() {
+    const tbody = document.getElementById("quotesTableBody");
+    tbody.innerHTML = "";
+    quotes.forEach((q, idx) => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><strong>${q.id}</strong></td>
+        <td>${q.date}</td>
+        <td>${q.client}</td>
+        <td>${q.jobName}</td>
+        <td>${q.machineName}</td>
+        <td>${q.qty}</td>
+        <td><strong>${Number(q.grandTotal).toFixed(2)} ج.م</strong></td>
+        <td><button type="button" class="btn btn-sm btn-danger btn-del-q" data-idx="${idx}">حذف</button></td>
+      `;
+      tbody.appendChild(tr);
+    });
+    document.querySelectorAll(".btn-del-q").forEach(btn => {
+      btn.addEventListener("click", function() {
+        quotes.splice(parseInt(this.getAttribute("data-idx")), 1);
+        saveState();
+        renderQuotes();
+      });
+    });
+  }
+
+  // 14. Render Balanced Trial Balance
+  function renderTrialBalance() {
+    const invTotal = inventory.reduce((sum, i) => sum + (i.qty * i.price), 0);
+    const rows = [
+      { code: "1101", name: "النقدية بالخزينة والبنك", debit: ledger.cash, credit: 0 },
+      { code: "1102", name: "مخزون الورق والخامات والزنكات", debit: invTotal, credit: 0 },
+      { code: "1103", name: "ضرائب خصم وتحصيل (مدين)", debit: ledger.whtReceivable, credit: 0 },
+      { code: "2101", name: "ضريبة القيمة المضافة المستحقة", debit: 0, credit: ledger.vatPayable },
+      { code: "3101", name: "رأس المال والأرصدة الافتتاحية", debit: 0, credit: (ledger.cash + invTotal + ledger.whtReceivable - ledger.vatPayable - ledger.sales) },
+      { code: "4101", name: "إيرادات المبيعات والمطبوعات", debit: 0, credit: ledger.sales }
+    ];
+
+    const tbody = document.getElementById("trialTableBody");
+    tbody.innerHTML = "";
+    let totD = 0, totC = 0;
+    rows.forEach(r => {
+      const d = Math.max(0, r.debit);
+      const c = Math.max(0, r.credit);
+      totD += d;
+      totC += c;
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${r.code}</td>
+        <td>${r.name}</td>
+        <td>${d.toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2})}</td>
+        <td>${c.toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2})}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+    document.getElementById("trialTotalDebit").textContent = totD.toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2});
+    document.getElementById("trialTotalCredit").textContent = totC.toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2});
+  }
+
+  function initApp() {
+    renderMachines();
+    renderInventory();
+    calculateEstimate();
+    calcPos();
+    renderQuotes();
+    renderTrialBalance();
+  }
+});
+</script>
+</body>
+</html>
